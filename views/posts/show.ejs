@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= post.title %> - PostHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+  <%- include("../partials/navbar") %>
+
+  <main class="details-section">
+
+    <a href="/" class="back-link">← Back to stories</a>
+
+    <article class="details-card">
+
+      <span class="section-tag">COMMUNITY STORY</span>
+
+      <h1><%= post.title %></h1>
+
+      <div class="details-author">
+        <div class="author-avatar">
+          <%= (post.user.name || "U").charAt(0).toUpperCase() %>
+        </div>
+
+        <div>
+          <strong><%= post.user.name || "Anonymous" %></strong>
+          <small>Post Author</small>
+        </div>
+      </div>
+
+      <div class="details-description">
+        <%= post.desc %>
+      </div>
+
+      <div class="details-stats">
+        <span>💬 <%= post.comment_count %> Comments</span>
+        <span>Post #<%= post.id %></span>
+      </div>
+
+    </article>
+
+    <!-- Comments -->
+
+    <section class="comments-section">
+
+      <h2>Comments (<%= post.comment.length %>)</h2>
+
+      <form
+        action="/posts/<%= post.id %>/comments"
+        method="POST"
+        class="comment-form"
+      >
+
+        <label for="user_id">Comment as</label>
+
+     <select name="user_id" required>
+  <option value="">Select user</option>
+
+  <% users.forEach(user => { %>
+    <option value="<%= user.id %>">
+      <%= user.name %>
+    </option>
+  <% }) %>
+
+</select>
+
+        <textarea
+          name="comment"
+          rows="4"
+          placeholder="Write your comment..."
+          required
+        ></textarea>
+
+        <button type="submit" class="submit-btn">
+          Add Comment
+        </button>
+
+      </form>
+
+      <div class="comments-list">
+
+        <% if (post.comment.length > 0) { %>
+
+          <% post.comment.forEach(item => { %>
+
+            <div class="comment-card">
+
+              <div class="comment-header">
+
+                <div class="author">
+                  <div class="author-avatar">
+                    <%= (item.user.name || "U").charAt(0).toUpperCase() %>
+                  </div>
+
+                  <div>
+                    <strong>
+                      <%= item.user.name || "Anonymous" %>
+                    </strong>
+                    <small>Community Member</small>
+                  </div>
+                </div>
+
+                <form
+                  action="/posts/<%= post.id %>/comments/<%= item.id %>/delete"
+                  method="POST"
+                >
+                  <button type="submit" class="delete-btn">
+                    Delete
+                  </button>
+                </form>
+
+              </div>
+
+              <p class="comment-text"><%= item.comment %></p>
+
+            </div>
+
+          <% }) %>
+
+        <% } else { %>
+
+          <div class="empty-state">
+            <h3>No comments yet</h3>
+            <p>Be the first one to start the conversation!</p>
+          </div>
+
+        <% } %>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <%- include("../partials/footer") %>
+
+</body>
+</html>

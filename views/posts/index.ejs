@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>PostHub - Share Your Stories</title>
+
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <%- include("../partials/navbar") %>
+
+  <main>
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+      <div class="hero-content">
+
+        <span class="hero-tag">WELCOME TO POSTHUB</span>
+
+        <h1>
+          Every Story <br>
+          <span>Deserves To Be Heard.</span>
+        </h1>
+
+        <p>
+          Discover amazing ideas, share your thoughts
+          and connect with people through stories.
+        </p>
+
+        <a href="#posts" class="hero-btn">
+          Explore Stories →
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- Posts Section -->
+    <section class="posts-section" id="posts">
+
+      <div class="section-header">
+
+        <div>
+          <span class="section-tag">OUR COMMUNITY</span>
+          <h2>Latest Stories</h2>
+          <p>Discover what people are talking about.</p>
+        </div>
+
+       <form id="searchForm" class="search-form">
+        <input type="text" name="q" id="searchInput" placeholder="Search stories..." value="<%= query %>">
+        <button type="submit">Search</button>
+       </form>
+
+      </div>
+
+      <!-- FIX 1: Yahan id="results" laga diya, alag se stories wala div hata diya -->
+      <div id="results">
+      <% if (posts.length > 0) { %>
+
+        <div class="posts-grid">
+
+          <% posts.forEach(post => { %>
+
+            <article class="post-card">
+
+              <div class="post-card-top">
+                <span class="post-category">COMMUNITY STORY</span>
+                <span class="post-id">#<%= post.id %></span>
+              </div>
+
+              <h3><%= post.title %></h3>
+
+              <p class="post-description">
+                <%= post.desc.length > 150
+                  ? post.desc.substring(0, 150) + "..."
+                  : post.desc %>
+              </p>
+              <a href="/posts/<%= post.id %>" class="read-more">
+  Read Full Story →
+</a>
+              <div class="post-meta">
+
+                <div class="author">
+                  <div class="author-avatar">
+                    <%= (post.user.name || "U").charAt(0).toUpperCase() %>
+                  </div>
+
+                  <div>
+                    <strong><%= post.user.name || "Anonymous" %></strong>
+                    <small>Author</small>
+                  </div>
+                </div>
+
+                <span class="comment-count">
+                  <%= post.comment_count %> Comments
+                </span>
+
+              </div>
+
+            </article>
+
+          <% }) %>
+
+        </div>
+
+      <% } else { %>
+
+        <div class="empty-state">
+          <h3>No stories found!</h3>
+          <p>Try another search or be the first to share a story.</p>
+          <a href="/" class="hero-btn">View All Posts</a>
+        </div>
+
+      <% } %>
+      </div>
+
+    </section>
+
+  </main>
+
+  <%- include("../partials/footer") %>
+
+  <!-- FIX 2: Script ko sab se neechay le aaya aur DOMContentLoaded lagaya -->
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('searchForm');
+    const input = document.getElementById('searchInput');
+    const results = document.getElementById('results');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const q = input.value;
+      const res = await fetch(`/?q=${encodeURIComponent(q)}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const html = await res.text();
+
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+      const newResults = temp.querySelector('#results');
+      if (newResults) {
+        results.innerHTML = newResults.innerHTML;
+      }
+
+      history.pushState({}, '', `/?q=${encodeURIComponent(q)}`);
+    });
+  });
+  </script>
+
+</body>
+</html>

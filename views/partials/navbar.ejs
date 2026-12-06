@@ -1,0 +1,44 @@
+
+<nav class="navbar">
+  <div class="nav-container">
+
+    <!-- Logo -->
+    <a href="/" class="logo">
+      Post<span>Hub.</span>
+    </a>
+
+    <!-- Navigation Links -->
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/#posts">Explore</a>
+      <a href="/#about">About</a>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="nav-actions">
+
+      <% if (sessionUser) { %>
+
+        <a href="/posts/new" class="signup-btn">
+          Create Post +
+        </a>
+
+        <a href="/logout" class="login-btn">
+          Logout
+        </a>
+
+      <% } else { %>
+
+        <a href="/login" class="login-btn">Login</a>
+
+        <a href="/register" class="signup-btn">
+          Register
+        </a>
+
+      <% } %>
+
+    </div>
+
+  </div>
+</nav>
+
